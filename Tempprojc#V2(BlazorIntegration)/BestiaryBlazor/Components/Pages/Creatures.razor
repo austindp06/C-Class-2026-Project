@@ -1,0 +1,64 @@
+@page "/creatures"
+@inject List<Creature> CreatureCatalog
+
+<PageTitle>Search Creatures</PageTitle>
+
+<h1>Search Creatures</h1>
+
+<div class="filters">
+    @* @bind links an input to a C# field. When the user types or picks,
+       the field updates, and the page re-renders automatically.
+       No Console.ReadLine() and no redraw loop needed. *@
+    <input placeholder="Search by name..." @bind="searchText" @bind:event="oninput" />
+
+    <select @bind="biomeFilter">
+        <option value="">All biomes</option>
+        @foreach (Biome biome in Enum.GetValues<Biome>())
+        {
+            <option value="@biome">@biome</option>
+        }
+    </select>
+
+    <select @bind="rarityFilter">
+        <option value="">All rarities</option>
+        @foreach (Rarity rarity in Enum.GetValues<Rarity>())
+        {
+            <option value="@rarity">@rarity</option>
+        }
+    </select>
+</div>
+
+<p class="count">@Results.Count result(s)</p>
+
+<div class="grid">
+    @foreach (Creature creature in Results)
+    {
+        <CreatureCard Creature="creature" />
+    }
+</div>
+
+@code {
+    private string searchText = "";
+    private Biome? biomeFilter;
+    private Rarity? rarityFilter;
+
+    // Your CreatureFilter delegate from Creature.cs, put to work.
+    // Each active filter becomes one CreatureFilter, and a creature
+    // has to pass all of them to show up.
+    private List<Creature> Results
+    {
+        get
+        {
+            var filters = new List<CreatureFilter>();
+
+            if (!string.IsNullOrWhiteSpace(searchText))
+                filters.Add(c => c.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase));
+            if (biomeFilter is Biome b)
+                filters.Add(c => c.Biomes.Contains(b));
+            if (rarityFilter is Rarity r)
+                filters.Add(c => c.Rarity == r);
+
+            return CreatureCatalog.Where(c => filters.All(f => f(c))).ToList();
+        }
+    }
+}

@@ -1,0 +1,34 @@
+@page "/"
+@inject List<Creature> CreatureCatalog
+@inject JournalManager Journal
+
+@* This page replaces the console Main() menu.
+   The while(running) loop and switch(choice) are gone: each option is a link,
+   and the router loads the matching page. *@
+
+<PageTitle>Bestiary</PageTitle>
+
+<section class="hero">
+    <h1>Bestiary</h1>
+    <p>@CreatureCatalog.Count creatures across @(Enum.GetValues<Biome>().Length) biomes.
+       You have recorded @Journal.GetDiscoveredCreatures().Count.</p>
+</section>
+
+<div class="menu">
+    <a class="menu-item" href="creatures">
+        <h2>Search Creatures</h2>
+        <p>Browse and filter the full catalog by name, biome and rarity.</p>
+    </a>
+    <a class="menu-item" href="explore">
+        <h2>Explore</h2>
+        <p>Travel to a biome and see what crosses your path.</p>
+    </a>
+    <a class="menu-item" href="biomes">
+        <h2>View Biomes</h2>
+        <p>See each region and the creatures native to it.</p>
+    </a>
+    <a class="menu-item" href="journal">
+        <h2>Journal</h2>
+        <p>Your discoveries and completion progress.</p>
+    </a>
+</div>

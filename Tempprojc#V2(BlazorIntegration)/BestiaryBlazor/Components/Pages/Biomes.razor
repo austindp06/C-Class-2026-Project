@@ -1,0 +1,57 @@
+@page "/biomes"
+@page "/biomes/{BiomeName}"
+@inject List<Creature> CreatureCatalog
+@inject JournalManager Journal
+
+@* Two routes, one page. /biomes shows the list; /biomes/Forest shows one biome.
+   The part of the URL in {braces} lands in the BiomeName parameter.
+   This replaces the 8-case switch in the old ViewBiomes(). *@
+
+<PageTitle>Biomes</PageTitle>
+
+@if (selected is null)
+{
+    <h1>Biomes</h1>
+    <div class="menu">
+        @foreach (Biome biome in Enum.GetValues<Biome>())
+        {
+            <a class="menu-item" href="biomes/@biome">
+                <h2>@biome</h2>
+                <p>@CountIn(biome) creatures · @Journal.GetRemainingCreatures(biome, CreatureCatalog) undiscovered</p>
+            </a>
+        }
+    </div>
+}
+else
+{
+    <a class="back" href="biomes">← All biomes</a>
+    <h1>@selected</h1>
+
+    @foreach (Rarity rarity in Enum.GetValues<Rarity>())
+    {
+        var group = CreatureCatalog.Where(c => c.Biomes.Contains(selected.Value) && c.Rarity == rarity).ToList();
+        if (group.Count == 0) continue;
+
+        <h2 class="tier">@rarity</h2>
+        <div class="grid">
+            @foreach (Creature creature in group)
+            {
+                <CreatureCard Creature="creature" />
+            }
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public string? BiomeName { get; set; }
+
+    private Biome? selected;
+
+    // Runs whenever the URL parameter changes.
+    protected override void OnParametersSet()
+    {
+        selected = Enum.TryParse(BiomeName, true, out Biome b) ? b : null;
+    }
+
+    private int CountIn(Biome biome) => CreatureCatalog.Count(c => c.Biomes.Contains(biome));
+}

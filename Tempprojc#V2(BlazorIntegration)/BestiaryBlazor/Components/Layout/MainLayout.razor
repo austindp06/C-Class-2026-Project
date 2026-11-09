@@ -1,0 +1,27 @@
+﻿@inherits LayoutComponentBase
+
+@* The layout wraps every page. @Body is where the current page gets drawn,
+   like a persistent HUD around whatever "scene" is loaded. *@
+
+<div class="shell">
+    <header class="topbar">
+        <a class="brand" href="">Bestiary</a>
+        <nav>
+            <NavLink href="" Match="NavLinkMatch.All">Home</NavLink>
+            <NavLink href="creatures">Search</NavLink>
+            <NavLink href="explore">Explore</NavLink>
+            <NavLink href="biomes">Biomes</NavLink>
+            <NavLink href="journal">Journal</NavLink>
+        </nav>
+    </header>
+
+    <main class="content">
+        @Body
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

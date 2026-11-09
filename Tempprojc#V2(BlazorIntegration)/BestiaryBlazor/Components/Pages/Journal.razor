@@ -1,0 +1,60 @@
+@page "/journal"
+@inject List<Creature> CreatureCatalog
+@inject JournalManager JournalManager
+
+<PageTitle>Journal</PageTitle>
+
+<h1>Journal</h1>
+
+@{
+    double percent = JournalManager.GetCompletionPercentage(CreatureCatalog);
+    var discovered = JournalManager.SortDiscoveredCreatures(JournalManager.GetDiscoveredCreatures(), sortOption);
+}
+
+<div class="progress-wrap">
+    <p>@percent.ToString("0.#")% of creatures discovered (@discovered.Count / @CreatureCatalog.Count)</p>
+    <div class="progress"><div class="bar" style="width:@percent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div></div>
+</div>
+
+<table class="remaining">
+    <tr>
+        @foreach (Biome biome in Enum.GetValues<Biome>())
+        {
+            <th>@biome</th>
+        }
+    </tr>
+    <tr>
+        @foreach (Biome biome in Enum.GetValues<Biome>())
+        {
+            <td>@JournalManager.GetRemainingCreatures(biome, CreatureCatalog) left</td>
+        }
+    </tr>
+</table>
+
+@if (discovered.Count == 0)
+{
+    <p class="empty">Nothing recorded yet. <a href="explore">Go exploring.</a></p>
+}
+else
+{
+    <div class="filters">
+        <label>Sort by
+            <select @bind="sortOption">
+                <option value="discovery">Discovery order</option>
+                <option value="rarity">Rarity</option>
+                <option value="biome">Biome</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="grid">
+        @foreach (Creature creature in discovered)
+        {
+            <CreatureCard Creature="creature" />
+        }
+    </div>
+}
+
+@code {
+    private string sortOption = "discovery";
+}

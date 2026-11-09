@@ -1,0 +1,59 @@
+@page "/explore"
+@inject List<Creature> CreatureCatalog
+@inject ExplorationManager Exploration
+@inject JournalManager Journal
+
+<PageTitle>Explore</PageTitle>
+
+<h1>Explore</h1>
+<p>Current biome: <strong>@Exploration.CurrentBiome</strong></p>
+
+<div class="biome-picker">
+    @foreach (Biome biome in Enum.GetValues<Biome>())
+    {
+        <button class="@(biome == Exploration.CurrentBiome ? "active" : "")"
+                @onclick="() => Travel(biome)">@biome</button>
+    }
+</div>
+
+<button class="primary" @onclick="Search" disabled="@searching">
+    @(searching ? "Searching..." : $"Search the {Exploration.CurrentBiome}")
+</button>
+
+@if (found is not null)
+{
+    <div class="encounter">
+        <p class="status">@statusMessage</p>
+        <CreatureCard Creature="found" StartExpanded="true" />
+    </div>
+}
+
+@code {
+    private Creature? found;
+    private bool searching;
+    private string statusMessage = "";
+
+    private void Travel(Biome biome)
+    {
+        Exploration.MoveBiome(biome);
+        found = null;
+    }
+
+    // An event handler can be async. Blazor redraws when "searching" flips to
+    // true (button shows "Searching..."), waits for the await, then redraws
+    // again with the result. Same idea as a coroutine with yield.
+    private async Task Search()
+    {
+        searching = true;
+        found = null;
+
+        found = await Exploration.DiscoverCreatureAsync(CreatureCatalog);
+
+        bool isNew = Journal.RecordDiscovery(found);
+        statusMessage = isNew
+            ? $"New discovery! {found.Name} has been added to your journal."
+            : $"You've already recorded the {found.Name}. No updates made.";
+
+        searching = false;
+    }
+}

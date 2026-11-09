@@ -1,0 +1,35 @@
+@* A reusable component: one creature, drawn as a card.
+   Think of it as a prefab. Every page that shows a creature drops in
+   <CreatureCard Creature="someCreature" /> instead of rewriting the markup. *@
+
+<article class="card rarity-@Creature.Rarity.ToString().ToLower()" @onclick="Toggle">
+    <div class="card-head">
+        <h3>@Creature.Name</h3>
+        <span class="badge">@Creature.Rarity</span>
+    </div>
+
+    <p class="biomes">@string.Join(" · ", Creature.Biomes)</p>
+
+    @if (expanded || StartExpanded)
+    {
+        @* GetDescription() is your polymorphic method from Creature.cs.
+           Beast, Mythic and Legendary each return their own flavor text. *@
+        <p class="desc">@Creature.GetDescription()</p>
+    }
+    else
+    {
+        <p class="hint">Click to read the entry</p>
+    }
+</article>
+
+@code {
+    // [Parameter] = a value the parent page passes in, like a public field
+    // you set in Unity's Inspector.
+    [Parameter, EditorRequired] public Creature Creature { get; set; } = default!;
+    [Parameter] public bool StartExpanded { get; set; }
+
+    // Private state that belongs to THIS card only.
+    private bool expanded;
+
+    private void Toggle() => expanded = !expanded;
+}
